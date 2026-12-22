@@ -4,6 +4,7 @@ import { Alert, Box, Button, CircularProgress } from '@mui/material';
 import { EarthquakeData, EarthquakeFeature, GlobePoint } from '../types';
 import { EarthquakeDetailsModal } from './EarthquakeDetailsModal';
 import { GlobeLegend } from './GlobeLegend';
+import { DEFAULT_CAMERA_DISTANCE, getFittedCameraDistance } from '../utils/camera';
 import { getMagnitudeColor } from '../utils/magnitude';
 
 type EarthquakeGlobeViewProps = {
@@ -16,6 +17,7 @@ type EarthquakeGlobeViewProps = {
 export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthquakeData, isLoading, hasError, onRetry }) => {
     const globeRef = useRef<GlobeMethods | undefined>(undefined);
     const containerRef = useRef<HTMLDivElement>(null);
+    const fittedDistanceRef = useRef(DEFAULT_CAMERA_DISTANCE);
     const [size, setSize] = useState({ width: 0, height: 0 });
     const [selectedEarthquake, setSelectedEarthquake] = useState<EarthquakeFeature | null>(null);
     const [modalIsOpen, setModalIsOpen] = useState(false);
@@ -47,6 +49,18 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
         observer.observe(container);
         return () => observer.disconnect();
     }, []);
+
+    useEffect(() => {
+        const globe = globeRef.current;
+        if (!globe || !size.width || !size.height) return;
+
+        // Scale the current distance instead of resetting it, so resizing keeps the user's zoom
+        const fittedDistance = getFittedCameraDistance(size.width, size.height);
+        const scale = fittedDistance / fittedDistanceRef.current;
+        if (scale === 1) return;
+        fittedDistanceRef.current = fittedDistance;
+        globe.pointOfView({ altitude: (globe.pointOfView().altitude + 1) * scale - 1 });
+    }, [size]);
 
     const handleClick = (_point: object) => {
         const globePoint = _point as GlobePoint;
