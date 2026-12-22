@@ -1,10 +1,21 @@
 import React from 'react';
 import { FilterSidebar } from './components/FilterSidebar';
-import { EarthquakeGlobeView } from './components/EarthquakeGlobeView';
+import { GlobeErrorBoundary } from './components/GlobeErrorBoundary';
 import { useEarthquakeData } from './hooks/useEarthquakeData';
 import { Filter } from './types';
-import { Box, Drawer, Fab, useMediaQuery } from '@mui/material';
+import { Box, CircularProgress, Drawer, Fab, useMediaQuery } from '@mui/material';
 import FilterListIcon from '@mui/icons-material/FilterList';
+
+// The globe library is most of the app's code, so it loads separately to let the page appear sooner
+const EarthquakeGlobeView = React.lazy(() => (
+    import('./components/EarthquakeGlobeView').then((module) => ({ default: module.EarthquakeGlobeView }))
+));
+
+const globePlaceholder = (
+    <Box sx={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#000' }}>
+        <CircularProgress aria-label="Loading globe" />
+    </Box>
+);
 
 const App: React.FC = () => {
     const isSmallScreen = useMediaQuery('(max-width:850px)');
@@ -45,13 +56,17 @@ const App: React.FC = () => {
             ) : (
                 <FilterSidebar {...sidebarProps} />
             )}
-            <EarthquakeGlobeView
-                earthquakeData={earthquakeData}
-                showPlates={showPlates}
-                isLoading={isLoading}
-                hasError={hasError}
-                onRetry={retry}
-            />
+            <GlobeErrorBoundary>
+                <React.Suspense fallback={globePlaceholder}>
+                    <EarthquakeGlobeView
+                        earthquakeData={earthquakeData}
+                        showPlates={showPlates}
+                        isLoading={isLoading}
+                        hasError={hasError}
+                        onRetry={retry}
+                    />
+                </React.Suspense>
+            </GlobeErrorBoundary>
         </Box>
     );
 };
