@@ -104,6 +104,8 @@ Example GeoJSON Structure
 
 Thanks to [USGS](https://www.usgs.gov/programs/earthquake-hazards) for providing public earthquake data.
 
+Plate boundaries are from Peter Bird's 2003 paper _An updated digital model of plate boundaries_ ([doi:10.1029/2001GC000252](https://doi.org/10.1029/2001GC000252)), converted to GeoJSON by Hugo Ahlenius, Nordpil ([fraxen/tectonicplates](https://github.com/fraxen/tectonicplates)) and made available under the [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1.0/). `src/data/plateBoundaries.json` is a simplified copy, containing only the lines.
+
 Libraries used in the project:
 
 - React

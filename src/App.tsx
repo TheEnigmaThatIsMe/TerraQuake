@@ -12,10 +12,13 @@ const App: React.FC = () => {
         period: 'day',
         magnitude: 'all',
     });
+    const [showPlates, setShowPlates] = React.useState(true);
     const [drawerIsOpen, setDrawerIsOpen] = React.useState(false);
     const closeDrawer = () => setDrawerIsOpen(false);
 
     const { data: earthquakeData, isLoading, hasError, retry } = useEarthquakeData(filter);
+
+    const sidebarProps = { filter, setFilter, showPlates, setShowPlates };
 
     return (
         <Box style={{ display: 'flex', height: '100dvh' }}>
@@ -36,14 +39,15 @@ const App: React.FC = () => {
                         onClose={closeDrawer}
                         PaperProps={{ role: 'dialog', 'aria-label': 'Earthquake filters' }}
                     >
-                        <FilterSidebar filter={filter} setFilter={setFilter} onClose={closeDrawer} />
+                        <FilterSidebar {...sidebarProps} onClose={closeDrawer} />
                     </Drawer>
                 </>
             ) : (
-                <FilterSidebar filter={filter} setFilter={setFilter} />
+                <FilterSidebar {...sidebarProps} />
             )}
             <EarthquakeGlobeView
                 earthquakeData={earthquakeData}
+                showPlates={showPlates}
                 isLoading={isLoading}
                 hasError={hasError}
                 onRetry={retry}

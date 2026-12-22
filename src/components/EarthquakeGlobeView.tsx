@@ -5,19 +5,24 @@ import { EarthquakeData, EarthquakeFeature, GlobePoint } from '../types';
 import { EarthquakeDetailsModal } from './EarthquakeDetailsModal';
 import { GlobeLegend } from './GlobeLegend';
 import { TimelapseControls } from './TimelapseControls';
+import { usePlateBoundaries } from '../hooks/usePlateBoundaries';
 import { useTimelapse } from '../hooks/useTimelapse';
 import { DEFAULT_CAMERA_DISTANCE, getFittedCameraDistance } from '../utils/camera';
 import { getMagnitudeColor } from '../utils/magnitude';
+import { getPathLat, getPathLng, isPointerTarget, PLATE_BOUNDARY_COLOR } from '../utils/plates';
 import { getPointTooltip } from '../utils/tooltip';
+
+const getPathColor = () => PLATE_BOUNDARY_COLOR;
 
 type EarthquakeGlobeViewProps = {
     earthquakeData: EarthquakeData | null;
+    showPlates: boolean;
     isLoading: boolean;
     hasError: boolean;
     onRetry: () => void;
 };
 
-export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthquakeData, isLoading, hasError, onRetry }) => {
+export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthquakeData, showPlates, isLoading, hasError, onRetry }) => {
     const globeRef = useRef<GlobeMethods | undefined>(undefined);
     const containerRef = useRef<HTMLDivElement>(null);
     const fittedDistanceRef = useRef(DEFAULT_CAMERA_DISTANCE);
@@ -43,6 +48,7 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
             };
         })
     ), [earthquakeData]);
+    const plateBoundaries = usePlateBoundaries(showPlates);
     const timelapse = useTimelapse(points, earthquakeData?.metadata.generated ?? 0);
 
     useEffect(() => {
@@ -98,11 +104,18 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
                 pointRadius="radius"
                 pointLabel={getPointTooltip}
                 onPointClick={handleClick}
+                pathsData={plateBoundaries}
+                pathPointLat={getPathLat}
+                pathPointLng={getPathLng}
+                pathPointAlt={0.002}
+                pathColor={getPathColor}
+                pathTransitionDuration={0}
+                pointerEventsFilter={isPointerTarget}
                 animateIn={true}
                 width={size.width}
                 height={size.height}
             />
-            <GlobeLegend />
+            <GlobeLegend showPlates={showPlates} />
             {!isLoading && points.length > 0 && (
                 <TimelapseControls
                     currentTime={timelapse.currentTime}

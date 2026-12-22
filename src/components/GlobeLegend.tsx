@@ -1,5 +1,6 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
+import { PLATE_BOUNDARY_COLOR } from '../utils/plates';
 import { MAGNITUDE_BANDS, UNKNOWN_MAGNITUDE_COLOR } from '../utils/magnitude';
 
 const LEGEND_ITEMS = [
@@ -7,7 +8,11 @@ const LEGEND_ITEMS = [
     { label: 'Unknown', color: UNKNOWN_MAGNITUDE_COLOR },
 ];
 
-export const GlobeLegend: React.FC = () => (
+type GlobeLegendProps = {
+    showPlates: boolean;
+};
+
+export const GlobeLegend: React.FC<GlobeLegendProps> = ({ showPlates }) => (
     <Box
         sx={{
             position: 'absolute',
@@ -31,5 +36,11 @@ export const GlobeLegend: React.FC = () => (
         ))}
         <Typography variant="subtitle2" sx={{ marginTop: 1 }}>Significance (height)</Typography>
         <Typography variant="caption">Taller = more significant</Typography>
+        {showPlates && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginTop: 0.5 }}>
+                <Box sx={{ width: 12, height: 2, flexShrink: 0, backgroundColor: PLATE_BOUNDARY_COLOR }} />
+                <Typography variant="caption">Plate boundary</Typography>
+            </Box>
+        )}
     </Box>
 );
