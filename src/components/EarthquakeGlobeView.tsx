@@ -4,8 +4,11 @@ import { Alert, Box, Button, CircularProgress } from '@mui/material';
 import { EarthquakeData, EarthquakeFeature, GlobePoint } from '../types';
 import { EarthquakeDetailsModal } from './EarthquakeDetailsModal';
 import { GlobeLegend } from './GlobeLegend';
+import { TimelapseControls } from './TimelapseControls';
+import { useTimelapse } from '../hooks/useTimelapse';
 import { DEFAULT_CAMERA_DISTANCE, getFittedCameraDistance } from '../utils/camera';
 import { getMagnitudeColor } from '../utils/magnitude';
+import { getPointTooltip } from '../utils/tooltip';
 
 type EarthquakeGlobeViewProps = {
     earthquakeData: EarthquakeData | null;
@@ -34,9 +37,13 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
                 altitude: significance / 2500, // typical values [0, 1000]
                 radius: 0.2,
                 color: getMagnitudeColor(feature.properties.mag),
+                magnitude: feature.properties.mag,
+                place: feature.properties.place,
+                time: feature.properties.time,
             };
         })
     ), [earthquakeData]);
+    const timelapse = useTimelapse(points, earthquakeData?.metadata.generated ?? 0);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -85,16 +92,28 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
                 globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
                 bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
                 backgroundImageUrl="//unpkg.com/three-globe/example/img/night-sky.png"
-                pointsData={points}
+                pointsData={timelapse.visiblePoints}
                 pointAltitude="altitude"
                 pointColor="color"
                 pointRadius="radius"
+                pointLabel={getPointTooltip}
                 onPointClick={handleClick}
                 animateIn={true}
                 width={size.width}
                 height={size.height}
             />
             <GlobeLegend />
+            {!isLoading && points.length > 0 && (
+                <TimelapseControls
+                    currentTime={timelapse.currentTime}
+                    progress={timelapse.progress}
+                    isPlaying={timelapse.isPlaying}
+                    visibleCount={timelapse.visiblePoints.length}
+                    totalCount={points.length}
+                    onTogglePlaying={timelapse.togglePlaying}
+                    onSeek={timelapse.seek}
+                />
+            )}
             {isLoading && (
                 <CircularProgress
                     aria-label="Loading earthquakes"

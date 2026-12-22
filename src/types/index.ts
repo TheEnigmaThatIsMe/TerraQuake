@@ -59,5 +59,8 @@ export type GlobePoint = {
     id: string;
     lat: number;
     lng: number;
+    magnitude: number | null;
+    place: string | null;
     radius: number;
+    time: number;
 }
