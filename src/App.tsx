@@ -3,6 +3,7 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { GlobeErrorBoundary } from './components/GlobeErrorBoundary';
 import { useEarthquakeData } from './hooks/useEarthquakeData';
 import { Filter } from './types';
+import { SMALL_SCREEN_QUERY } from './utils/layout';
 import { Box, CircularProgress, Drawer, Fab, useMediaQuery } from '@mui/material';
 import FilterListIcon from '@mui/icons-material/FilterList';
 
@@ -18,7 +19,7 @@ const globePlaceholder = (
 );
 
 const App: React.FC = () => {
-    const isSmallScreen = useMediaQuery('(max-width:850px)');
+    const isSmallScreen = useMediaQuery(SMALL_SCREEN_QUERY);
     const [filter, setFilter] = React.useState<Filter>({
         period: 'day',
         magnitude: 'all',

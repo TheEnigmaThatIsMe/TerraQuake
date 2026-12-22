@@ -19,3 +19,7 @@ export const getMagnitudeColor = (magnitude: number | null | undefined): string 
     if (magnitude == null) return UNKNOWN_MAGNITUDE_COLOR;
     return MAGNITUDE_BANDS.find((band) => magnitude >= band.min)?.color ?? UNKNOWN_MAGNITUDE_COLOR;
 };
+
+export const formatMagnitude = (magnitude: number | null | undefined): string => (
+    magnitude == null ? 'Unknown magnitude' : `M${magnitude.toFixed(1)}`
+);

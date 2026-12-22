@@ -26,6 +26,11 @@ export const EarthquakeDetailsModal: React.FC<EarthquakeDetailsModalProps> = ({ 
                     <DetailRow label="Timezone" value={properties.tz} />
                     <DetailRow label="Felt Reports" value={properties.felt} />
                     <DetailRow label="Alert Level" value={properties.alert} />
+                    <DetailRow label="Shaking Intensity" value={properties.mmi != null ? `${properties.mmi.toFixed(1)} (MMI)` : null} />
+                    <DetailRow
+                        label="Tsunami"
+                        value={properties.tsunami === 1 ? 'Flagged for tsunami information. This is not a warning; see tsunami.gov.' : null}
+                    />
                     <DetailRow label="Significance" value={properties.sig} />
                     <DetailRow label="Number of Stations" value={properties.nst} />
                     <DetailRow label="Minimum Distance" value={properties.dmin} />
@@ -39,6 +44,9 @@ export const EarthquakeDetailsModal: React.FC<EarthquakeDetailsModalProps> = ({ 
                 </Box>
             </DialogContent>
             <DialogActions>
+                {properties.url?.startsWith('https://') && (
+                    <Button href={properties.url} target="_blank" rel="noopener">View on USGS</Button>
+                )}
                 <Button onClick={closeModal} color="primary">Close</Button>
             </DialogActions>
         </Dialog>
