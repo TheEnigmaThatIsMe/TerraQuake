@@ -1,10 +1,12 @@
 import React from 'react';
 import { Filter } from '../types';
-import {Box, Button, ButtonGroup, Typography} from "@mui/material";
+import {Box, Button, ButtonGroup, IconButton, Typography} from "@mui/material";
+import CloseIcon from '@mui/icons-material/Close';
 
 type FilterSidebarProps = {
     filter: Filter;
     setFilter: React.Dispatch<React.SetStateAction<Filter>>;
+    onClose?: () => void; // Shows a close button when the sidebar is in a drawer
 };
 
 const getMagnitudeLabel = (magnitude: string): string => {
@@ -14,9 +16,16 @@ const getMagnitudeLabel = (magnitude: string): string => {
     return `M${magnitude}+`; // Prepend 'M' for numeric magnitudes
 };
 
-export const FilterSidebar: React.FC<FilterSidebarProps> = ({ filter, setFilter }) => (
-    <Box style={{ backgroundColor: '#213547', padding: '1em', flexShrink: 0 }}>
-        <Typography variant={"h6"}>Earthquake Filters</Typography>
+export const FilterSidebar: React.FC<FilterSidebarProps> = ({ filter, setFilter, onClose }) => (
+    <Box style={{ backgroundColor: '#213547', color: '#fff', padding: '1em', flexShrink: 0, flexGrow: onClose ? 1 : 0 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+            <Typography variant={"h6"}>Earthquake Filters</Typography>
+            {onClose && (
+                <IconButton aria-label="Close filters" color="inherit" onClick={onClose}>
+                    <CloseIcon />
+                </IconButton>
+            )}
+        </Box>
         <Box sx={{ marginTop: 2 }}>
             <Typography variant={"body1"}>Time Period</Typography>
             <ButtonGroup size="medium" variant="contained" orientation="vertical">

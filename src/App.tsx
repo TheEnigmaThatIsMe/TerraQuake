@@ -3,7 +3,8 @@ import { FilterSidebar } from './components/FilterSidebar';
 import { EarthquakeGlobeView } from './components/EarthquakeGlobeView';
 import { useEarthquakeData } from './hooks/useEarthquakeData';
 import { Filter } from './types';
-import {Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography, useMediaQuery} from "@mui/material";
+import { Box, Drawer, Fab, useMediaQuery } from '@mui/material';
+import FilterListIcon from '@mui/icons-material/FilterList';
 
 const App: React.FC = () => {
     const isSmallScreen = useMediaQuery('(max-width:850px)');
@@ -11,43 +12,43 @@ const App: React.FC = () => {
         period: 'day',
         magnitude: 'all',
     });
+    const [drawerIsOpen, setDrawerIsOpen] = React.useState(false);
+    const closeDrawer = () => setDrawerIsOpen(false);
 
     const { data: earthquakeData, isLoading, hasError, retry } = useEarthquakeData(filter);
-    const [modalIsOpen, setModalIsOpen] = React.useState(true);
-    const closeModal = () => {
-        setModalIsOpen(false);
-    };
-
-    const renderModal = () => {
-        if (isSmallScreen) {
-            return (
-                <Dialog open={modalIsOpen} onClose={closeModal}>
-                    <DialogTitle>WARNING!</DialogTitle>
-                    <DialogContent>
-                        <Typography>This application is not designed for small screens. Please view on a larger device
-                            for the full experience!</Typography>
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={closeModal} color="primary">Close</Button>
-                    </DialogActions>
-                </Dialog>
-            );
-        }
-    }
 
     return (
-        <>
-            {renderModal()}
-            <Box style={{ display: 'flex', height: '100vh' }}>
+        <Box style={{ display: 'flex', height: '100dvh' }}>
+            {isSmallScreen ? (
+                <>
+                    <Fab
+                        variant="extended"
+                        color="primary"
+                        aria-haspopup="dialog"
+                        onClick={() => setDrawerIsOpen(true)}
+                        sx={{ position: 'fixed', bottom: 16, right: 16 }}
+                    >
+                        <FilterListIcon sx={{ marginRight: 1 }} />
+                        Filters
+                    </Fab>
+                    <Drawer
+                        open={drawerIsOpen}
+                        onClose={closeDrawer}
+                        PaperProps={{ role: 'dialog', 'aria-label': 'Earthquake filters' }}
+                    >
+                        <FilterSidebar filter={filter} setFilter={setFilter} onClose={closeDrawer} />
+                    </Drawer>
+                </>
+            ) : (
                 <FilterSidebar filter={filter} setFilter={setFilter} />
-                <EarthquakeGlobeView
-                    earthquakeData={earthquakeData}
-                    isLoading={isLoading}
-                    hasError={hasError}
-                    onRetry={retry}
-                />
-            </Box>
-        </>
+            )}
+            <EarthquakeGlobeView
+                earthquakeData={earthquakeData}
+                isLoading={isLoading}
+                hasError={hasError}
+                onRetry={retry}
+            />
+        </Box>
     );
 };
 
