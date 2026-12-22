@@ -15,7 +15,7 @@ const getMagnitudeLabel = (magnitude: string): string => {
 };
 
 export const FilterSidebar: React.FC<FilterSidebarProps> = ({ filter, setFilter }) => (
-    <Box style={{ backgroundColor: '#213547', padding: '1em' }}>
+    <Box style={{ backgroundColor: '#213547', padding: '1em', flexShrink: 0 }}>
         <Typography variant={"h6"}>Earthquake Filters</Typography>
         <Box sx={{ marginTop: 2 }}>
             <Typography variant={"body1"}>Time Period</Typography>

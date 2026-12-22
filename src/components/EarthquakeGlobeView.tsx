@@ -1,33 +1,29 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Globe, { GlobeMethods } from 'react-globe.gl';
-import { EarthquakeData, EarthquakeFeature, GlobePoint, PointData } from '../types';
+import { Alert, Box, Button, CircularProgress } from '@mui/material';
+import { EarthquakeData, EarthquakeFeature, GlobePoint } from '../types';
 import { EarthquakeDetailsModal } from './EarthquakeDetailsModal';
+import { GlobeLegend } from './GlobeLegend';
+import { getMagnitudeColor } from '../utils/magnitude';
 
 type EarthquakeGlobeViewProps = {
     earthquakeData: EarthquakeData | null;
+    isLoading: boolean;
+    hasError: boolean;
+    onRetry: () => void;
 };
 
-export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthquakeData }) => {
+export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthquakeData, isLoading, hasError, onRetry }) => {
     const globeRef = useRef<GlobeMethods | undefined>(undefined);
-    const [points, setPoints] = useState<PointData[]>([]);
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [size, setSize] = useState({ width: 0, height: 0 });
     const [selectedEarthquake, setSelectedEarthquake] = useState<EarthquakeFeature | null>(null);
     const [modalIsOpen, setModalIsOpen] = useState(false);
-    const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
-    useEffect(() => {
-        if (!earthquakeData) return;
-
-        const newPoints = earthquakeData.features.map((feature) => {
+    const points = useMemo<GlobePoint[]>(() => (
+        (earthquakeData?.features ?? []).map((feature) => {
             const [longitude, latitude] = feature.geometry.coordinates;
-            const magnitude = feature.properties.mag ?? 0;
             const significance = feature.properties.sig ?? 0;
-
-            const colorScale = (mag: number) => {
-                const colors = [
-                    '#00ff00', '#aaff00', '#ffaa00', '#ff5500', '#ff0000',
-                ];
-                return colors[Math.min(Math.floor(mag / 2), colors.length - 1)];
-            };
 
             return {
                 id: feature.id,
@@ -35,17 +31,21 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
                 lng: longitude,
                 altitude: significance / 2500, // typical values [0, 1000]
                 radius: 0.2,
-                color: colorScale(magnitude),
+                color: getMagnitudeColor(feature.properties.mag),
             };
-        });
-
-        setPoints(newPoints);
-    }, [earthquakeData]);
+        })
+    ), [earthquakeData]);
 
     useEffect(() => {
-        const handleResize = () => setWindowWidth(window.innerWidth);
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
+        const container = containerRef.current;
+        if (!container) return;
+
+        const observer = new ResizeObserver(([entry]) => {
+            const { width, height } = entry.contentRect;
+            setSize({ width, height });
+        });
+        observer.observe(container);
+        return () => observer.disconnect();
     }, []);
 
     const handleClick = (_point: object) => {
@@ -65,7 +65,7 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
     };
 
     return (
-        <div>
+        <Box ref={containerRef} sx={{ position: 'relative', flex: 1, minWidth: 0, overflow: 'hidden' }}>
             <Globe
                 ref={globeRef}
                 globeImageUrl="//unpkg.com/three-globe/example/img/earth-blue-marble.jpg"
@@ -77,14 +77,30 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
                 pointRadius="radius"
                 onPointClick={handleClick}
                 animateIn={true}
-                width={windowWidth - 200}
-                height={window.innerHeight}
+                width={size.width}
+                height={size.height}
             />
+            <GlobeLegend />
+            {isLoading && (
+                <CircularProgress
+                    aria-label="Loading earthquakes"
+                    sx={{ position: 'absolute', top: 16, right: 16 }}
+                />
+            )}
+            {hasError && (
+                <Alert
+                    severity="error"
+                    action={<Button color="inherit" size="small" onClick={onRetry}>Retry</Button>}
+                    sx={{ position: 'absolute', top: 16, left: 16, right: 16 }}
+                >
+                    Couldn't load earthquake data.
+                </Alert>
+            )}
             <EarthquakeDetailsModal
                 selectedEarthquake={selectedEarthquake}
                 modalIsOpen={modalIsOpen}
                 closeModal={closeModal}
             />
-        </div>
+        </Box>
     );
 };

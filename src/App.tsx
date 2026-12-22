@@ -12,7 +12,7 @@ const App: React.FC = () => {
         magnitude: 'all',
     });
 
-    const earthquakeData = useEarthquakeData(filter);
+    const { data: earthquakeData, isLoading, hasError, retry } = useEarthquakeData(filter);
     const [modalIsOpen, setModalIsOpen] = React.useState(true);
     const closeModal = () => {
         setModalIsOpen(false);
@@ -40,7 +40,12 @@ const App: React.FC = () => {
             {renderModal()}
             <Box style={{ display: 'flex', height: '100vh' }}>
                 <FilterSidebar filter={filter} setFilter={setFilter} />
-                <EarthquakeGlobeView earthquakeData={earthquakeData} />
+                <EarthquakeGlobeView
+                    earthquakeData={earthquakeData}
+                    isLoading={isLoading}
+                    hasError={hasError}
+                    onRetry={retry}
+                />
             </Box>
         </>
     );
