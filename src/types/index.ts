@@ -53,14 +53,6 @@ export type EarthquakeData = {
     features: EarthquakeFeature[]; // List of earthquake features
 };
 
-export type PointData = {
-    lat: number;
-    lng: number;
-    altitude: number;
-    radius: number;
-    color: string;
-};
-
 export type GlobePoint = {
     altitude: number;
     color: string;
