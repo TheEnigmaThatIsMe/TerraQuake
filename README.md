@@ -9,6 +9,7 @@ TerraQuake is a dynamic web application designed to provide users with real-time
 
 - Fetch and display up-to-date earthquake information directly from the USGS Earthquake GeoJSON Feed.
 - Updates automatically while the page is open: every minute for the past hour or day, every 5 minutes for the past week, and every 15 minutes for the past month.
+- Highlights earthquakes that were just added, with pulsing rings on the globe and a "New" tag in the list.
 - Includes detailed information about each earthquake, such as magnitude, location, depth, and time of occurrence.
 
 ### 🗺️ Interactive Visualizations
