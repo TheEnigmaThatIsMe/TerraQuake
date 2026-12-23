@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Box, Button, ButtonGroup, IconButton, List, ListItem, ListItemButton, ListItemText, Typography } from '@mui/material';
+import { Box, Button, ButtonGroup, Chip, IconButton, List, ListItem, ListItemButton, ListItemText, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { EarthquakeFeature } from '../types';
 import { formatMagnitude, getMagnitudeColor } from '../utils/magnitude';
 
 type EarthquakeListProps = {
     earthquakes: EarthquakeFeature[];
+    newIds: ReadonlySet<string>;
     onSelect: (earthquake: EarthquakeFeature) => void;
     onClose: () => void;
 };
@@ -22,10 +23,11 @@ const compareBy: Record<SortOrder, (a: EarthquakeFeature, b: EarthquakeFeature) 
 
 type EarthquakeRowProps = {
     earthquake: EarthquakeFeature;
+    isNew: boolean;
     onSelect: (earthquake: EarthquakeFeature) => void;
 };
 
-const EarthquakeRow: React.FC<EarthquakeRowProps> = ({ earthquake, onSelect }) => {
+const EarthquakeRow: React.FC<EarthquakeRowProps> = ({ earthquake, isNew, onSelect }) => {
     const { mag, place, time, type } = earthquake.properties;
     const timeLabel = new Date(time).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -38,11 +40,12 @@ const EarthquakeRow: React.FC<EarthquakeRowProps> = ({ earthquake, onSelect }) =
                 primaryTypographyProps={{ variant: 'body2' }}
                 secondaryTypographyProps={{ variant: 'caption', color: 'rgba(255, 255, 255, 0.7)' }}
             />
+            {isNew && <Chip label="New" size="small" color="primary" />}
         </ListItemButton>
     );
 };
 
-export const EarthquakeList: React.FC<EarthquakeListProps> = ({ earthquakes, onSelect, onClose }) => {
+export const EarthquakeList: React.FC<EarthquakeListProps> = ({ earthquakes, newIds, onSelect, onClose }) => {
     const [sortOrder, setSortOrder] = useState<SortOrder>('latest');
     const [shownCount, setShownCount] = useState(PAGE_SIZE);
 
@@ -92,7 +95,7 @@ export const EarthquakeList: React.FC<EarthquakeListProps> = ({ earthquakes, onS
             {strongest && sortOrder !== 'strongest' && (
                 <Box sx={{ borderBottom: '1px solid rgba(255, 255, 255, 0.2)' }}>
                     <Typography variant="overline" sx={{ paddingX: 2 }}>Strongest</Typography>
-                    <EarthquakeRow earthquake={strongest} onSelect={onSelect} />
+                    <EarthquakeRow earthquake={strongest} isNew={newIds.has(strongest.id)} onSelect={onSelect} />
                 </Box>
             )}
             <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
@@ -102,7 +105,7 @@ export const EarthquakeList: React.FC<EarthquakeListProps> = ({ earthquakes, onS
                 <List disablePadding>
                     {sorted.slice(0, shownCount).map((earthquake) => (
                         <ListItem key={earthquake.id} disablePadding>
-                            <EarthquakeRow earthquake={earthquake} onSelect={onSelect} />
+                            <EarthquakeRow earthquake={earthquake} isNew={newIds.has(earthquake.id)} onSelect={onSelect} />
                         </ListItem>
                     ))}
                 </List>

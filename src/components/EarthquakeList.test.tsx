@@ -10,11 +10,13 @@ const earthquakes = [
     makeEarthquake('negative', { mag: -0.5, time: NOW - 1000 }),
 ];
 
+const NONE_NEW = new Set<string>();
+
 const getRows = () => within(screen.getByRole('list')).getAllByRole('listitem').map((row) => row.textContent);
 
 describe('EarthquakeList', () => {
     it('sorts by latest first, with the strongest pinned above', () => {
-        render(<EarthquakeList earthquakes={earthquakes} onSelect={vi.fn()} onClose={vi.fn()} />);
+        render(<EarthquakeList earthquakes={earthquakes} newIds={NONE_NEW} onSelect={vi.fn()} onClose={vi.fn()} />);
         expect(getRows()).toEqual([
             expect.stringContaining('Place negative'),
             expect.stringContaining('Place unknown'),
@@ -24,7 +26,7 @@ describe('EarthquakeList', () => {
     });
 
     it('sorts by strongest, with unknown magnitudes last', async () => {
-        render(<EarthquakeList earthquakes={earthquakes} onSelect={vi.fn()} onClose={vi.fn()} />);
+        render(<EarthquakeList earthquakes={earthquakes} newIds={NONE_NEW} onSelect={vi.fn()} onClose={vi.fn()} />);
         await userEvent.click(screen.getByRole('button', { name: 'strongest' }));
         expect(getRows()).toEqual([
             expect.stringContaining('Place old-strong'),
@@ -35,14 +37,14 @@ describe('EarthquakeList', () => {
 
     it('passes the clicked earthquake to onSelect', async () => {
         const onSelect = vi.fn();
-        render(<EarthquakeList earthquakes={earthquakes} onSelect={onSelect} onClose={vi.fn()} />);
+        render(<EarthquakeList earthquakes={earthquakes} newIds={NONE_NEW} onSelect={onSelect} onClose={vi.fn()} />);
         await userEvent.click(screen.getByRole('button', { name: /Place negative/ }));
         expect(onSelect).toHaveBeenCalledExactlyOnceWith(earthquakes[2]);
     });
 
     it('shows 100 at a time', async () => {
         const many = Array.from({ length: 150 }, (_, index) => makeEarthquake(`q${index}`));
-        render(<EarthquakeList earthquakes={many} onSelect={vi.fn()} onClose={vi.fn()} />);
+        render(<EarthquakeList earthquakes={many} newIds={NONE_NEW} onSelect={vi.fn()} onClose={vi.fn()} />);
         expect(getRows()).toHaveLength(100);
         await userEvent.click(screen.getByRole('button', { name: 'Show 100 more' }));
         expect(getRows()).toHaveLength(150);
@@ -50,7 +52,13 @@ describe('EarthquakeList', () => {
     });
 
     it('says when there is nothing to show', () => {
-        render(<EarthquakeList earthquakes={[]} onSelect={vi.fn()} onClose={vi.fn()} />);
+        render(<EarthquakeList earthquakes={[]} newIds={NONE_NEW} onSelect={vi.fn()} onClose={vi.fn()} />);
         expect(screen.getByText('No events to show.')).toBeInTheDocument();
+    });
+
+    it('tags new earthquakes', () => {
+        render(<EarthquakeList earthquakes={earthquakes} newIds={new Set(['negative'])} onSelect={vi.fn()} onClose={vi.fn()} />);
+        expect(screen.getAllByText('New')).toHaveLength(1);
+        expect(screen.getByRole('button', { name: /Place negative.*New/ })).toBeInTheDocument();
     });
 });

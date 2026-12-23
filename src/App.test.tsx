@@ -9,6 +9,7 @@ import { GlobePoint } from './types';
 
 type GlobeProps = {
     pointsData: GlobePoint[];
+    ringsData: GlobePoint[];
     onPointClick: (point: object) => void;
 };
 
@@ -86,5 +87,11 @@ describe('App', () => {
         expect(screen.getByText('1 of 3 events')).toBeInTheDocument();
         expect(screen.getByRole('slider')).toHaveValue('0.5');
         expect(getGlobeProps().pointsData[0]).toBe(drawnPoint);
+
+        // The new event is highlighted once the time-lapse reaches it
+        expect(getGlobeProps().ringsData).toEqual([]);
+        fireEvent.change(screen.getByRole('slider'), { target: { value: 1 } });
+        expect(getGlobeProps().ringsData.map((point) => point.id)).toEqual(['new']);
+        expect(screen.getByText('Just added')).toBeInTheDocument();
     });
 });

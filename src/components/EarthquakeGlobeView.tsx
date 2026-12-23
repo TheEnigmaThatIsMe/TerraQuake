@@ -8,6 +8,7 @@ import { EarthquakeList } from './EarthquakeList';
 import { GlobeLegend } from './GlobeLegend';
 import { TimelapseControls } from './TimelapseControls';
 import { usePlateBoundaries } from '../hooks/usePlateBoundaries';
+import { useNewEarthquakes } from '../hooks/useNewEarthquakes';
 import { useTimelapse } from '../hooks/useTimelapse';
 import { DEFAULT_CAMERA_DISTANCE, getFittedCameraDistance } from '../utils/camera';
 import { SMALL_SCREEN_QUERY } from '../utils/layout';
@@ -19,6 +20,9 @@ const FLY_MS = 1000;
 const NO_EARTHQUAKES: EarthquakeFeature[] = [];
 
 const getPathColor = () => PLATE_BOUNDARY_COLOR;
+
+// Rings fade out as they spread, slowly at first so they stay easy to see
+const getRingColor = () => (progress: number) => `rgba(255, 255, 255, ${Math.sqrt(1 - progress)})`;
 
 type EarthquakeGlobeViewProps = {
     earthquakeData: EarthquakeData | null;
@@ -47,6 +51,11 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
     }, [earthquakeData]);
     const plateBoundaries = usePlateBoundaries(showPlates);
     const timelapse = useTimelapse(points, earthquakeData?.metadata.generated ?? 0, earthquakeData?.metadata.url);
+    const newIds = useNewEarthquakes(earthquakeData);
+    const newPoints = useMemo(
+        () => timelapse.visiblePoints.filter((point) => newIds.has(point.id)),
+        [timelapse.visiblePoints, newIds],
+    );
 
     useEffect(() => {
         const container = containerRef.current;
@@ -110,6 +119,7 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
     const earthquakeList = (
         <EarthquakeList
             earthquakes={earthquakeData?.features ?? NO_EARTHQUAKES}
+            newIds={newIds}
             onSelect={handleListSelect}
             onClose={closeList}
         />
@@ -135,12 +145,17 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
                     pathPointAlt={0.002}
                     pathColor={getPathColor}
                     pathTransitionDuration={0}
+                    ringsData={newPoints}
+                    ringColor={getRingColor}
+                    ringMaxRadius={4}
+                    ringPropagationSpeed={prefersReducedMotion ? 0 : 2.5} // 0 draws one still ring
+                    ringRepeatPeriod={prefersReducedMotion ? 0 : 1200}
                     pointerEventsFilter={isPointerTarget}
                     animateIn={true}
                     width={size.width}
                     height={size.height}
                 />
-                <GlobeLegend showPlates={showPlates} />
+                <GlobeLegend showPlates={showPlates} showNew={newPoints.length > 0} />
                 {!isLoading && points.length > 0 && (
                     <TimelapseControls
                         currentTime={timelapse.currentTime}

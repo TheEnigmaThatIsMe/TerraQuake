@@ -10,9 +10,10 @@ const LEGEND_ITEMS = [
 
 type GlobeLegendProps = {
     showPlates: boolean;
+    showNew: boolean;
 };
 
-export const GlobeLegend: React.FC<GlobeLegendProps> = ({ showPlates }) => (
+export const GlobeLegend: React.FC<GlobeLegendProps> = ({ showPlates, showNew }) => (
     <Box
         sx={{
             position: 'absolute',
@@ -40,6 +41,12 @@ export const GlobeLegend: React.FC<GlobeLegendProps> = ({ showPlates }) => (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginTop: 0.5 }}>
                 <Box sx={{ width: 12, height: 2, flexShrink: 0, backgroundColor: PLATE_BOUNDARY_COLOR }} />
                 <Typography variant="caption">Plate boundary</Typography>
+            </Box>
+        )}
+        {showNew && (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, marginTop: 0.5 }}>
+                <Box sx={{ width: 12, height: 12, boxSizing: 'border-box', border: '1px solid #fff', borderRadius: '50%', flexShrink: 0 }} />
+                <Typography variant="caption">Just added</Typography>
             </Box>
         )}
     </Box>
