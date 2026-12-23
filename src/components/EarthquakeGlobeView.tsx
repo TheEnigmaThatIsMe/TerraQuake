@@ -11,8 +11,8 @@ import { usePlateBoundaries } from '../hooks/usePlateBoundaries';
 import { useTimelapse } from '../hooks/useTimelapse';
 import { DEFAULT_CAMERA_DISTANCE, getFittedCameraDistance } from '../utils/camera';
 import { SMALL_SCREEN_QUERY } from '../utils/layout';
-import { getMagnitudeColor } from '../utils/magnitude';
 import { getPathLat, getPathLng, isPointerTarget, PLATE_BOUNDARY_COLOR } from '../utils/plates';
+import { toGlobePoints } from '../utils/points';
 import { getPointTooltip } from '../utils/tooltip';
 
 const FLY_MS = 1000;
@@ -40,26 +40,13 @@ export const EarthquakeGlobeView: React.FC<EarthquakeGlobeViewProps> = ({ earthq
     const [listIsOpen, setListIsOpen] = useState(() => window.innerWidth >= 1200); // Only if there's room beside the globe
     const flyTimerRef = useRef<number>();
 
-    const points = useMemo<GlobePoint[]>(() => (
-        (earthquakeData?.features ?? []).map((feature) => {
-            const [longitude, latitude] = feature.geometry.coordinates;
-            const significance = feature.properties.sig ?? 0;
-
-            return {
-                id: feature.id,
-                lat: latitude,
-                lng: longitude,
-                altitude: significance / 2500, // typical values [0, 1000]
-                radius: 0.2,
-                color: getMagnitudeColor(feature.properties.mag),
-                magnitude: feature.properties.mag,
-                place: feature.properties.place,
-                time: feature.properties.time,
-            };
-        })
-    ), [earthquakeData]);
+    const previousPointsRef = useRef<GlobePoint[]>([]);
+    const points = useMemo(() => {
+        previousPointsRef.current = toGlobePoints(earthquakeData?.features ?? NO_EARTHQUAKES, previousPointsRef.current);
+        return previousPointsRef.current;
+    }, [earthquakeData]);
     const plateBoundaries = usePlateBoundaries(showPlates);
-    const timelapse = useTimelapse(points, earthquakeData?.metadata.generated ?? 0);
+    const timelapse = useTimelapse(points, earthquakeData?.metadata.generated ?? 0, earthquakeData?.metadata.url);
 
     useEffect(() => {
         const container = containerRef.current;
