@@ -5,7 +5,8 @@ const PLAYBACK_MS = 20_000;
 const TICK_MS = 200; // Each tick re-checks every point, which is slow with a month of data
 
 // Replays points in the order they happened. Progress runs from 0 to 1, where 1 shows everything.
-export const useTimelapse = (points: GlobePoint[], endTime: number) => {
+// The position is kept when the same feed refreshes, and goes back to the end when feedUrl changes.
+export const useTimelapse = (points: GlobePoint[], endTime: number, feedUrl: string | undefined) => {
     const [progress, setProgress] = useState(1);
     const [isStarted, setIsStarted] = useState(false);
     const isPlaying = isStarted && progress < 1;
@@ -13,7 +14,7 @@ export const useTimelapse = (points: GlobePoint[], endTime: number) => {
     useEffect(() => {
         setProgress(1);
         setIsStarted(false);
-    }, [points]);
+    }, [feedUrl]);
 
     useEffect(() => {
         if (!isPlaying) return;

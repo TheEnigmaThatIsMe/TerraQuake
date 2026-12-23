@@ -32,7 +32,10 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Test
+        # Keep going if an earlier check fails, so one run reports every result
+        if: ${{ !cancelled() }}
+        run: npm test
       - name: Build
-        # Build even if lint fails, so one run reports both results
         if: ${{ !cancelled() }}
         run: npm run build
